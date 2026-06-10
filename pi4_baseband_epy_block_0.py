@@ -5,14 +5,22 @@ Each time this file is saved, GRC will instantiate the first class it finds
 to get ports and parameters of your block. The arguments to __init__  will
 be the parameters. All of them are required to have default values!
 """
-#pi/4 dqpsk modulator / created by Ivan Penchev Ivanov aka IP_Ivanov
+# pi/4 DQPSK differential encoder / created by Ivan Penchev Ivanov aka IP_Ivanov
 import numpy as np
 from gnuradio import gr
-import cmath
 
 
-class blk(gr.sync_block):  # other base classes are basic_block, decim_block, interp_block
-    """Embedded Python Block example - a simple multiply const"""
+class blk(gr.sync_block):
+    """pi/4 DQPSK differential encoder.
+
+    Differentially encodes a stream of unit-magnitude phase-transition
+    symbols by forming the running (cumulative) complex product:
+
+        out[n] = out[n-1] * in[n]
+
+    The previous output sample is carried across work() calls so the
+    encoding is continuous over the whole stream.
+    """
 
     def __init__(self, example_param=1.0):  # only default arguments here
         """arguments to this function show up as parameters in GRC"""
@@ -22,36 +30,22 @@ class blk(gr.sync_block):  # other base classes are basic_block, decim_block, in
             in_sig=[np.complex64],
             out_sig=[np.complex64]
         )
-        # if an attribute with the same name as a parameter is found,
-        # a callback is registered (properties work, too).
-        #print("\nMembers and methods:\n{}\n".format(dir(self))) #show all member functions of this block
-        #self.set_min_noutput_items(256)
+        # Kept for GRC interface compatibility; not used by the encoder.
         self.example_param = example_param
+        # Process in blocks of 256 samples (matches the upstream symbol rate).
         self.set_output_multiple(256)
-        #self.set_history(2)
-        self.last_output_item = 1 # sets initial previous output item 
-        #self.LUT_phase_trans = [complex(0.70711,0.70711), complex(-0.70711,0.70711), complex(0.70711,-0.70711), complex(-0.70711,-0.70711)]
+        # Initial reference symbol (phase = 0) carried across work() calls.
+        self.last_output_item = np.complex64(1.0)
 
     def work(self, input_items, output_items):
-        inlen = len(input_items[0])
-        #print(inlen)
-        #print(input_items[0])
-        #output_items[0][:] = input_items[0][1:len(input_items[0])] * self.example_param
-        #print("input_items[0]={} self.example_param={}".format(input_items[0], self.example_param))
-        
-        i = 0
-        output_items[0][i] = self.last_output_item*input_items[0][i]
-        i=i+1
-        while i < (inlen):
-            #print("output_items[0][i-1]",output_items[0][i-1])
-            #print("input_items[0][i]",input_items[0][i])
-            output_items[0][i] = output_items[0][i-1] * input_items[0][i]
-            #output_items[0][i] = complex(round(output_items[0][i].real,15),round(output_items[0][i].imag,15)) 
-            #print("output_items[0][i]",output_items[0][i])
-            i = i + 1
-            #print("item0={} item1={}".format(item0, item1))
-            self.last_output_item = output_items[0][i-1]
-        #print(i)
-        #print(self.last_output_item)
-        return len(output_items[0])
+        # Differential encoding is a running product. np.cumprod does the
+        # whole block at once, seeded with the carried-over last output.
+        out = self.last_output_item * np.cumprod(input_items[0])
 
+        # Re-normalise to the unit circle so floating-point rounding does
+        # not let the magnitude drift over long-running streams.
+        out /= np.abs(out)
+
+        output_items[0][:] = out
+        self.last_output_item = out[-1]
+        return len(out)
