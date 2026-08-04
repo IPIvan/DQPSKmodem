@@ -4,6 +4,10 @@ numpy>=1.20
 # Test runner
 pytest>=7.0
 
+# Map plotting (scripts/run_locator.py --plot, lora_pdoa.viz). Optional — the
+# core pipeline and tests run without it.
+matplotlib>=3.4
+
 # LIVE CAPTURE ONLY — the Ettus UHD Python API. Not installable from PyPI;
 # install the UHD driver with Python bindings from your OS packages or from
 # https://github.com/EttusResearch/uhd (build with -DENABLE_PYTHON_API=ON).

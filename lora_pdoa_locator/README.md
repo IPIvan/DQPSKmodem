@@ -62,7 +62,8 @@ lora_pdoa_locator/
 │   ├── triangulation.py  # bearings          → (x, y) least-squares fix
 │   ├── pipeline.py       # capture           → per-station bearing → position
 │   ├── receiver.py       # live UHD capture from two B210s (2 coherent ch each)
-│   └── simulate.py       # synthetic LoRa scene generator (no hardware needed)
+│   ├── simulate.py       # synthetic LoRa scene generator (no hardware needed)
+│   └── viz.py            # map plot: stations, bearing arrows, source fix
 ├── scripts/
 │   ├── run_locator.py    # main entry point (live or --simulate)
 │   └── calibrate.py      # measure each B210's inter-channel phase offset
@@ -79,9 +80,29 @@ pip install -r requirements.txt          # numpy + pytest
 python scripts/run_locator.py --config config/stations.example.json \
     --simulate 30 40 --snr 20
 
+# ...and save a map (stations + bearing arrows + source fix) to a PNG:
+python scripts/run_locator.py --config config/stations.example.json \
+    --simulate 30 40 --snr 20 --plot map.png
+
 # Run the test suite:
 python -m pytest tests/ -q
 ```
+
+The `--plot` map draws each B210 station as a triangle with a dotted boresight
+arrow, a solid **bearing arrow** along its measured angle of arrival, and the
+triangulated source as a star (with the true position as an open circle in
+simulation). The two bearing arrows visibly cross at the source:
+
+```
+       ★  source (bearing arrows cross here)
+      /  \
+     /    \
+    ▲      ▲
+    A      B
+```
+
+`plot_scene(config, result, source_true=..., out_path=...)` in `lora_pdoa.viz`
+is also callable directly from your own code.
 
 Example output:
 

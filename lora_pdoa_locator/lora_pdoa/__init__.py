@@ -20,6 +20,7 @@ from .dsp import wrap_phase, estimate_phase_difference, detect_burst
 from .aoa import phase_to_psi, aoa_bearing, max_unambiguous_spacing
 from .triangulation import bearings_to_position, triangulate
 from .pipeline import Locator, StationFix, LocationResult
+from .viz import plot_scene
 
 __all__ = [
     "Config",
@@ -38,6 +39,7 @@ __all__ = [
     "Locator",
     "StationFix",
     "LocationResult",
+    "plot_scene",
 ]
 
 __version__ = "0.1.0"

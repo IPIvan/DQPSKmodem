@@ -36,6 +36,8 @@ def main() -> int:
                     help="simulated SNR in dB (with --simulate)")
     ap.add_argument("--seed", type=int, default=None,
                     help="RNG seed for the simulator")
+    ap.add_argument("--plot", metavar="PATH",
+                    help="save a map (stations, bearing arrows, source) to PATH")
     args = ap.parse_args()
 
     config = load_config(args.config)
@@ -62,6 +64,13 @@ def main() -> int:
     locator = Locator(config, threshold_db=args.threshold_db)
     result = locator.locate(captures)
     print(result.summary())
+
+    if args.plot:
+        from lora_pdoa.viz import plot_scene
+        source_true = args.simulate if args.simulate is not None else None
+        plot_scene(config, result, source_true=source_true, out_path=args.plot)
+        print(f"[plot] saved map to {args.plot}")
+
     return 0 if result.ok else 1
 
 
