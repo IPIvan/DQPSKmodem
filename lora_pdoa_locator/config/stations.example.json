@@ -1,0 +1,25 @@
+{
+  "signal": {
+    "center_freq_hz": 868100000,
+    "sample_rate_hz": 2000000,
+    "gain_db": 45
+  },
+  "stations": [
+    {
+      "name": "A",
+      "serial": "31XXXXX",
+      "position_m": [0.0, 0.0],
+      "boresight_deg": 90.0,
+      "antenna_spacing_m": 0.16,
+      "phase_cal_rad": 0.0
+    },
+    {
+      "name": "B",
+      "serial": "31YYYYY",
+      "position_m": [60.0, 0.0],
+      "boresight_deg": 90.0,
+      "antenna_spacing_m": 0.16,
+      "phase_cal_rad": 0.0
+    }
+  ]
+}

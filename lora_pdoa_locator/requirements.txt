@@ -1,0 +1,11 @@
+# Core dependency (DSP, geometry, simulation, tests)
+numpy>=1.20
+
+# Test runner
+pytest>=7.0
+
+# LIVE CAPTURE ONLY — the Ettus UHD Python API. Not installable from PyPI;
+# install the UHD driver with Python bindings from your OS packages or from
+# https://github.com/EttusResearch/uhd (build with -DENABLE_PYTHON_API=ON).
+# The package runs fully in simulation without it.
+# uhd
